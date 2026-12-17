@@ -31,6 +31,8 @@
  * change with the locale.
  */
 
+import type { Expense, GroupMember, MemberBalance } from "./types";
+
 /** Smallest unit Stellar can represent: 1 stroop = 10^-7. */
 export const AMOUNT_MAX_DECIMALS = 7;
 
@@ -279,6 +281,15 @@ function clampDecimals(places: number): number {
   return Math.min(Math.max(Math.trunc(places), 0), AMOUNT_MAX_DECIMALS);
 }
 
+/** Convenience wrapper for call sites that only need the visible string. */
+export function formatAssetAmountText(
+  value: string | number | null | undefined,
+  assetCode?: string | null,
+  options: FormatAmountOptions = {}
+): string {
+  return formatAssetAmount(value, assetCode, options).text;
+}
+
 /**
  * Exact signed stroop value of a raw amount, or `null` when it cannot be
  * read. Use this to compare or aggregate amounts — it is integer maths on
@@ -298,16 +309,6 @@ export function amountToStroops(
   const magnitude = BigInt(`${rounded.int}${rounded.frac}`);
   return rounded.negative ? -magnitude : magnitude;
 }
-
-/** Convenience wrapper for call sites that only need the visible string. */
-export function formatAssetAmountText(
-  value: string | number | null | undefined,
-  assetCode?: string | null,
-  options: FormatAmountOptions = {}
-): string {
-  return formatAssetAmount(value, assetCode, options).text;
-}
-
 
 /** Asset identity as represented by expense and treasury API payloads. */
 export interface StellarAssetIdentity {
@@ -332,6 +333,7 @@ export function formatStellarAssetAmount(
 }
 
 export const SUPPORTED_FIAT_CURRENCIES = ["USD", "EUR", "GBP", "CAD", "ARS", "PHP"] as const;
+
 export type SupportedFiatCurrency = (typeof SUPPORTED_FIAT_CURRENCIES)[number];
 
 // Indicative offline values keep the form usable when the rate service is
@@ -352,8 +354,8 @@ export interface GroupBalanceCalculationResult {
 }
 
 export function calculateGroupBalances(
-  expenses: import('./types').Expense[],
-  members: import('./types').GroupMember[],
+  expenses: Expense[],
+  members: GroupMember[],
   rates?: Record<string, number | null | undefined> | null,
   targetAssetCode?: string
 ): GroupBalanceCalculationResult[] {
@@ -396,11 +398,6 @@ export function calculateGroupBalances(
       netBalances.set(key, entry);
     }
     entry.netStroops += amountStroops;
-
-    const totalSharesAmount = exp.shares.reduce((acc, s) => {
-      const sStroops = amountToStroops(s.shareAmount);
-      return sStroops !== null ? acc + sStroops : acc;
-    }, 0n);
 
     for (const share of exp.shares) {
       const shareStroops = amountToStroops(share.shareAmount);

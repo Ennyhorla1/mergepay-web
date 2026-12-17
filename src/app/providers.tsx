@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/ui/theme-provider";
 import { createQueryClient } from "@/lib/queryClient";
 import { setSessionExpiredHandler } from "@/lib/api";
 import { toast } from "sonner";
+import { ToastProvider } from "@/components/ui/ToastProvider";
 import { useSessionRestore } from "@/hooks/useSessionRestore";
 
 /**
@@ -41,13 +42,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <ThemeProvider>
         <SessionRestore />
         {children}
-        <Toaster
-          position="bottom-right"
-          toastOptions={{
-            className:
-              "animate-fade-in !bg-cream !text-ink !border-[3px] !border-ink !rounded-2xl !shadow-[4px_4px_0_0_#18130E] !font-bold",
-          }}
-        />
+        <ToastProvider />
       </ThemeProvider>
     </QueryClientProvider>
   );
