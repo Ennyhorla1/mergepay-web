@@ -2,7 +2,7 @@
 
 import React from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { Dialog } from "@/components/ui/dialog";
+import { AccessibleDialog } from "@/components/ui/AccessibleDialog";
 import CopyButton from "@/components/ui/CopyButton";
 
 export interface WalletQrModalProps {
@@ -21,13 +21,16 @@ export function WalletQrModal({
   description = "Scan the QR code or copy your Stellar public key to share.",
 }: WalletQrModalProps) {
   return (
-    <Dialog
-      open={open}
+    <AccessibleDialog
+      isOpen={open}
       onClose={onClose}
       title={title}
-      description={description}
+      className="sm:max-w-sm"
     >
       <div className="flex flex-col items-center justify-center space-y-4 py-2">
+        <p className="text-sm text-ink/70 text-center">
+          {description}
+        </p>
         <div className="rounded-2xl border-3 border-ink bg-white p-4 shadow-brutal">
           <QRCodeSVG
             value={address || ""}
@@ -46,6 +49,6 @@ export function WalletQrModal({
           </div>
         </div>
       </div>
-    </Dialog>
+    </AccessibleDialog>
   );
 }

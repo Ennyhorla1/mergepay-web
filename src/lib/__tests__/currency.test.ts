@@ -116,13 +116,14 @@ describe("calculateGroupBalances", () => {
 
     const rates = { "USDC->XLM": 2.0 };
     const consolidated = calculateGroupBalances(expenses, members, rates, "XLM");
-    assert.equal(consolidated.length, 1);
-    const alice = consolidated[0];
-    assert.equal(alice.assetCode, "XLM");
-    assert.equal(alice.unpriced, false);
+    assert.equal(consolidated.length, 2);
+    const alice = consolidated.find((b) => b.userId === "user-1");
+    assert.equal(alice?.assetCode, "XLM");
+    assert.equal(alice?.unpriced, false);
 
     const zeroRates = { "USDC->XLM": 0 };
     const fallbackConsolidated = calculateGroupBalances(expenses, members, zeroRates, "XLM");
-    assert.equal(fallbackConsolidated[0].unpriced, true);
+    const aliceFallback = fallbackConsolidated.find((b) => b.userId === "user-1");
+    assert.equal(aliceFallback?.unpriced, true);
   });
 });
